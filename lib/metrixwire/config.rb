@@ -5,7 +5,7 @@ module MetrixWire
   # options with ENV fallbacks. Nothing here throws — bad input degrades to a
   # sensible default so instrumentation never breaks the host app.
   class Config
-    DEFAULT_ENDPOINT = "http://localhost:3000/ingest"
+    DEFAULT_ENDPOINT = "https://metrixwire.com/ingest"
     DEFAULT_FLUSH_INTERVAL_MS = 5000
     DEFAULT_TIMEOUT_MS = 3000
     DEFAULT_MAX_BATCH = 20
