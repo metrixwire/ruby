@@ -33,6 +33,7 @@ module MetrixWire
         # Refine the route from the framework's matched pattern if available
         # (Sinatra exposes sinatra.route; Rails sets it via notifications).
         refine_route(trace, env)
+        note_handled_exception(trace, status, env)
         finish(trace, status, headers, start_heap)
       end
 
@@ -48,6 +49,7 @@ module MetrixWire
     def finish(trace, status, headers, start_heap)
       code = status.to_i
       trace.status = "error" if code >= 500
+      trace.set_meta(:statusCode, code) if code > 0
       trace.finalize_duration!
 
       mem = MetrixWire.memory_delta_mb(start_heap)
@@ -67,6 +69,21 @@ module MetrixWire
       path
     rescue StandardError
       "/"
+    end
+
+    # Sinatra's error blocks and Rails' ShowExceptions catch the exception and
+    # answer 5xx themselves, leaving it in the env.
+    def note_handled_exception(trace, status, env)
+      return if status.to_i < 500 || trace.meta[:exception]
+
+      err = env["sinatra.error"] || env["action_dispatch.exception"]
+      return unless err.is_a?(Exception)
+
+      trace.capture_exception(err)
+      exc = trace.meta[:exception]
+      exc[:handled] = true if exc.is_a?(Hash)
+    rescue StandardError
+      nil
     end
 
     # Prefer a matched route pattern (stable across ids) over the raw path.

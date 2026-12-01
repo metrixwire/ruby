@@ -66,7 +66,11 @@ module MetrixWire
             trace.status = "error" if status >= 500
 
             if (ex = payload[:exception_object])
+              # Rails rescues it and renders the error page (ShowExceptions),
+              # so it is a caught exception rather than one that escaped.
               trace.capture_exception(ex)
+              exc = trace.meta[:exception]
+              exc[:handled] = true if exc.is_a?(Hash)
             elsif (ex_arr = payload[:exception])
               # [class_name, message]
               trace.set_meta(:exception, {
