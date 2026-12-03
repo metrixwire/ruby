@@ -5,6 +5,7 @@ require "securerandom"
 
 require_relative "metrixwire/version"
 require_relative "metrixwire/config"
+require_relative "metrixwire/visitor"
 require_relative "metrixwire/span"
 require_relative "metrixwire/trace"
 require_relative "metrixwire/context"
@@ -66,6 +67,10 @@ module MetrixWire
 
     def capture_source?
       @config ? @config.capture_source : true
+    end
+
+    def capture_visitor?
+      @config ? @config.capture_visitor : true
     end
 
     def endpoint

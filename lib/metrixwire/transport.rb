@@ -94,7 +94,9 @@ module MetrixWire
       return if batch.nil? || batch.empty?
       return if @config.api_key.to_s.empty? || @uri.nil?
 
-      body = JSON.generate(traces: batch.map { |t| t.is_a?(Hash) ? t : t.to_h })
+      payload = { traces: batch.map { |t| t.is_a?(Hash) ? t : t.to_h } }
+      payload[:environment] = @config.environment unless @config.environment.to_s.empty?
+      body = JSON.generate(payload)
 
       timeout = @config.timeout_ms / 1000.0
       http = Net::HTTP.new(@uri.host, @uri.port)

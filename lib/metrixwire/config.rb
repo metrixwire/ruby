@@ -11,7 +11,7 @@ module MetrixWire
     DEFAULT_MAX_BATCH = 20
 
     attr_reader :api_key, :endpoint, :flush_interval_ms, :enabled,
-                :timeout_ms, :max_batch, :capture_source
+                :timeout_ms, :max_batch, :capture_source, :environment, :capture_visitor
 
     def initialize(opts = {})
       @api_key = to_s(opts.fetch(:api_key, env("METRIXWIRE_KEY")))
@@ -20,6 +20,9 @@ module MetrixWire
       @timeout_ms = to_i(opts[:timeout_ms], DEFAULT_TIMEOUT_MS)
       @max_batch = to_i(opts[:max_batch], DEFAULT_MAX_BATCH)
       @capture_source = opts.fetch(:capture_source, true) ? true : false
+      # Free-form label for where this app runs (production, staging, ...).
+      @environment = to_s(opts.fetch(:environment, env("METRIXWIRE_ENVIRONMENT"))).strip[0, 64]
+      @capture_visitor = opts.key?(:capture_visitor) ? (opts[:capture_visitor] ? true : false) : !%w[off false 0 no].include?(to_s(env("METRIXWIRE_VISITOR")).strip.downcase)
 
       enabled = opts.key?(:enabled) ? opts[:enabled] : env_enabled
       # No key ⇒ disabled mode (never throw). Matches Node/PHP behavior.

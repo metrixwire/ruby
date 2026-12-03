@@ -71,7 +71,7 @@ MetrixWire.init(
 )
 ```
 
-All options fall back to environment variables when omitted: `METRIXWIRE_KEY`, `METRIXWIRE_ENDPOINT`, `METRIXWIRE_ENABLED`. With no API key the SDK runs in disabled mode instead of raising.
+All options fall back to environment variables when omitted: `METRIXWIRE_KEY` (required), `METRIXWIRE_ENABLED`, `METRIXWIRE_ENVIRONMENT` (a label such as `production` or `staging`), `METRIXWIRE_VISITOR=off` (stop forwarding visitor details) and, for a self-hosted instance only, `METRIXWIRE_ENDPOINT`. With no API key the SDK runs in disabled mode instead of raising.
 
 ## Non-blocking behavior
 

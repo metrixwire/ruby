@@ -18,6 +18,10 @@ module MetrixWire
       method = env["REQUEST_METHOD"] || "GET"
       route = "#{method} #{derive_path(env)}"
       trace = Trace.new(route: route, method: method)
+      if MetrixWire.capture_visitor?
+        visitor = Visitor.from_rack(env)
+        trace.set_meta(:visitor, visitor) if visitor
+      end
       start_heap = MetrixWire.rss_kb
 
       status, headers, body = nil
